@@ -1,0 +1,583 @@
+Day 1: Basics, Syntax, Input, Print, Operators, Datatypes
+Day 2: Control (if elif else, case), Loops(while, for),  List Comprehensions
+Day 3: Strings, Functions
+Day 4: Collections (List, Dict, Set, Tuples)
+Day 5: Exception Handling, Files, Regex
+Day 6: Decorators, Generators, Advance topics
+Day 7: OOPs, Handson
+
+
+-------------------------------------------------------------------------------
+Day 1:
+
+Programming Paradims:
+- Imperative (Procedural, Structural, OOPS)
+- Declarative (Functional, Logical)
+
+
+Scala : Functional + OOPS 
+Python : Procedural + Functional + OOps
+
+Multi-Paradigm
+Hybrid Porgramming Language
+
+Python ??
+1. Python Interpreted language
+2. Easy syntax (English) - easy readable and writable
+3. Fewer lines of code
+4. Huge library support
+
+-----------------------------------------------------------------------------------
+Interpreted vs Compiled
+Scala/java: Code - Compile(machine language)(byte code) - JVM (fast)
+            Compile time errors
+Fury.java -- Fury.class -- JVM(run)
+
+Python: Interpreter - JVM Line by line (slow)
+           Run time errors 
+------------------------------------------------------------------------------------
+
+Line end :
+Java, scala ;
+python new line 
+
+Indendation :
+Blocks identify, code seperate
+Java, Scala - { }
+Python - Indendation
+
+if(age<18){
+s.o.println("kid")
+if(age<10){baby}
+else {child}
+}
+else if(age>18 && age<50){
+s.o.println("adult")
+}
+else{
+s.o.println("old")
+}
+
+if age<18:
+	if(age<10):
+         print("baby")
+   	else:
+	    print("child")
+elif age>18 and age<50:
+   print("adult")
+else:
+   print("old")
+   
+-----------------------------------------------------------------------
+User input:
+Scanf
+cin
+xx
+Input("enter age:")  -- default str
+
+
+Ouput:
+printf 
+count
+s.o.println 
+print
+
+
+Casting:
+Implicit
+Explicit
+
+a 
+Explicit: int(a), float(a), str(a), bool(a)
+
+
+Type Inference: No need datatypes
+Run time, infers the data types
+
+a=10
+name="puri"
+
+Dynamically Typed: Errors, runtime errors
+
+name="puri"
+a,b=1,2
+x=y=z=10 
+
+
+---------------------------------------------
+
+Print :
+
+Print(a)
+
+Q. Take user input, *80, convert to float 
+
+a = input("Enter a number:")
+a=int(a)
+a*=80
+res=float(a)
+print(res) -- value
+print("res") -- res
+
+
+F-String:
+print(f"my output is {res*80:.2f}")
+Placeholder: Varibale, Operators, Modifiers, Functions call
+
+General printing:
+print("Hello %s, my age is %.2f", %(name, age))
+
+x=y=20
+fname="puri"
+lname="fury"
+
+print(x+y) -- 40
+print(fname+lname) -- purifury
+print(fname+x) -- error 
+
+
+data types: 
+bytes, int, float, str, bool, complex (x+yj)
+
+Operators:
+Arthimetic: +, -, /, %, *, **, //
+Relational: >, <, >=, <=, ==, !=
+Logical(2 conds): and, or, not 
+Bitwise: &, |, ^, ~
+Membership: in, not in
+identity: is, is not
+
+where expression/condition (variable op value)(T/F)
+where name="fury" and age<18
+
+if age>18: 
+elif age<18 and age>50:
+    
+
+----------------------------------------
+
+if(age>18){
+}
+else if(age<89 && age>67){
+}
+else{
+}
+
+if age>18:
+     print...
+elif age>18 and age<18:    
+	...
+elif ..:
+else:
+    ....
+	
+x=input("enter something")
+match x:
+    case "fury": print...
+	case "stk": print....
+	case _: print....
+	
+
+
+if age<50:
+    print("adult")
+else:
+    print("old")
+	
+	
+res= "adult" if age<50 else "old"
+print(res)
+
+-------------------------------------------------------------------------------
+
+while
+for 
+
+Control:
+Conditional (if-else)(using cinditions we control the code/flow)
+unconditional (loops)
+
+while(cond){
+}
+
+T - loops inside
+F - loop outside
+
+while condition:
+    ....
+
+#infinite loop 
+while 1: 
+    print("fury")
+	
+	
+for i in iterable(string/collection/range):
+     	 
+for i in range(0,5):
+    if i==3:
+	    continue
+    print(i)
+	
+break: 0 1 2 
+continue: 0 1 2 4 
+pass: em cheyadhu (instead of leaving empty we use pass)
+	
+name="furygani"
+for c in name:
+    print(c)
+	
+Mylist=[1,2,3,4]
+for e in Mylist:
+    print(f"{e*2}")
+	
+	
+break;
+continue;
+pass;
+
+     0       1       2      3
+l=["puri", "fury", "stk", "tej"]
+m=["g", "b", "k", "d"]
+
+for i, e in enumerate(l):
+    print(f"index is {i} and element is {e}")
+	
+for x,y in zip(m, l):
+    print(x,y)
+	
+	
+mylist=[2,3,4,5,6,7,8]
+op=[4,2, 8,4, 12,6, 16]
+for e in mylist:
+    if e%2==0:
+	    print(e*2)
+    else:
+	    print(e-1) 
+		
+		
+List Comprehension: Easy ga Quick ga, Loops midha traverse avthu, filter chesthu, transofrm chestadhi easy ga
+res eppuud list dnhi
+
+res = [e*2 for e in mylist if e%2==0]
+
+mylist=[2,3,4,5,6,7,8]
+res = [e*2 if e%2==0 else e-1 for e in mylist]
+op=[4,2, 8,4, 12,6, 16]
+
+
+l=["puri", "fury", "stk", "tej"]
+m=["g", "b", "k", "d"]
+
+
+for i in l:
+    for j in m:
+	   print(i, j)
+
+res=[(i,j) for i in l for j in m]
+
+[(puri, g), (puri, b)......]
+
+
+-----------------------------------------------------------------------------------------
+char(n), varchar(n), String 
+
+str
+                  
+      0123456789
+name="furygani-sushanthika"
+fname="g"
+
+if g in name:
+    print("g exists in %s", %name)
+	
+for c in name:
+    print(c)
+	
+for c in name[0:4]:
+    print(c)
+
+
+print(name, name[0:4], name[4], name[-4, -2])
+print(name.lower())
+print(name.index("z")) #14
+find - error
+index - -1
+name.count("a")
+name.strip("@#")
+print(name+" "+fname)
+
+
+sen="my name is gani"
+
+print(se.title())
+
+
+Function:
+Why: Code organize, readability, reusability(no of lines decrease)
+
+
+def function_name(args)->return_type:
+    ....
+
+function_name(args)
+
+
+def mul(a:int, b:int, c:int)->int:
+    return x*y*z 
+	
+print(mul(2,2,3))
+	
+
+def mul(a:int, b:int, c:int):
+     print(x*y*z)
+	 
+mul(2,2,3)	 
+
+
+lambda functions:
+light weight syntax
+No name 
+1 time, dispsabale
+
+
+lambda args: expression 
+
+a = lambda x,y,z : x*y*z
+print(a(2,2,3))
+
+
+
+def mul(a, b, c=5):
+    print(a*b*c)
+	
+mul(2, 3, 4)
+
+keyword
+positional
+defualt
+
+
+--------------------------------------------------------------------------------------
+
+Collections:
+Collection of data 
+
+String -> collection of characters (furygani)
+          0 1 2 3 4
+Array -> [1,2,3,4,5]
+        Hetergenous, Mutable, Ordered, Dup
+
+           0      1   2
+List -> ["gani", 26, 5.9]
+        Hetergenous, Mutable, Ordered, Dup
+List[1:]
+		
+           0      1    2
+Tuple -> ("gani", 26, 5.9)
+        Heterogenous, Immutable, Ordered, Dup 
+List[0:2]
+		
+Dict -> {name:"gani", age:26, height:5.9, loc:"gani"}
+        Hetero, Mutable, Ordered, K-Unq, V-Dup
+Dict["name"]
+
+      No indexing
+Sets -> (0,1,2,3,4)
+        Hetero, Immutable(add/remove), Unordered, Unq
+		
+		
+----------------------------------------------------------------------------------------
+Files:
+
+f=open("file.txt, "r")
+data=f.read()
+print(data)
+f.close()
+
+
+with open("data.txt", r) as f:
+     f.read()
+	 f.read(10)
+	 f.readLine() # one line, line by line
+	 lines=f.readLines() #List of lines [l1, l2, l3,...]
+	 l=f.readLine()
+	 while l:
+	     print(line)
+		 line=f.readLine()
+	 f.close()
+	 
+   
+Modes: r, w, a, x, r+, w+, a+
+
+Steps:
+1. open with mode
+2. operations 
+3. close 
+
+
+Regex:
+* - 0, n     -  preceeding, any no of characters 
+. - 1        -  single character
+? - 0, 1
++ - 1, n
+
+Metacharacters(Regex)  : *, ., ?, +, [], [^], (), ^, $, {n, m}
+Wild characters : * (anything any number of ties)
+                  ? (anything, only 1 time)
+				  [] (matches anything)
+
+ls S*.txt
+ls S?.txt
+ls S[123].txt
+
+
+puri
+purii
+puriii
+puriiii
+fury
+fury
+
+import re
+s="data"
+
+re.search("puri{2,3}", s)
+
+chetha
+
+sql1 
+chetha 
+sql2
+chetha 
+sql3
+...........
+sql1 
+sql2
+sql3
+
+import re 
+
+
+with open("ip.txt", "r") as f:
+    content=f.read()
+	res=re.findall("^[select|delete|insert|update].*;$", content)  #res =[sql1, sql2, sql3]
+	with open("op.txt", "a") as w:
+	    for q in res:
+		    w.write(q)
+		w.close()
+	f.close()
+	
+
+Exceptions handle: so that our code doesn't interuupt
+
+a,b=10,0
+try:
+   a/b
+except ArthimeticExceptio as e:
+    Pinrt("u r dividing with zero, pls check")
+except filenotfound as e:
+   Print("no file found")
+Finally:
+   print("ok bye")
+   
+
+file.txt 
+[  manisha is beautiful, ganesh is good boy, ganesh is from hyd 
+angels are jealous of manisha 
+manisha manisha 
+   
+import re 
+d=dict()
+try:
+    with open("file.txt", "r"):
+         lines=f.readLines()   # [l1, l2, l3, ...]
+		 for l in lines:
+		    op=re.search("^manisha", l]   #["manisha"]
+			l.count()
+         		 
+except filenotfound as e:
+    print("file not found, pls check the file")
+finally:
+    print("manisha is beautiful")
+
+	
+assert
+raise 
+  
+   
+   
+----------------------------------------------------------------------------------------
+
+map
+flatMap
+filter
+reduce
+
+
+
+l=[1,2,3,4,5]
+
+for e in l:
+    print(e*2)
+	
+res=[e*2 for e in l]
+print(res)
+
+
+map: ip each ele, function apply, same no of op elements; (n ip = n op)
+
+res=map(lambda e:e*2, l)
+print(res)
+
+
+
+Generators:
+A type in a function
+Lazily iterate over iterable  
+yield keyword, which generates values lazily 1 by 1
+
+
+for i in range(0,6):
+    print(i)
+	
+for i in [0,1,2,3,4,5]: #all the values gets stored in memory
+    print(i)
+	
+
+
+def purvaja(n):
+    i=0
+	while i<n:
+	    yield i 
+		i+=1
+
+for i in purvaja(6):  #nothing but function call   0,1,2,3,4,5
+    print(i)
+
+
+Iterators:
+
+Iterbale: string, list, dict (upon which we can iterate)
+iterator: which is ised to iteratae 
+
+myList=[1,2,3]  #iterable
+i=iter(myList)
+print(next(i))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

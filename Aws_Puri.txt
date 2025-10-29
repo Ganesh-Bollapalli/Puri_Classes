@@ -1,0 +1,449 @@
+Mon - Cloud Basics (Cloud, OSI, Deployment models, Service models, interact, regions)
+Tue - Cloud Basics (Pricing models, IAM, VPC, Billing)
+Wed - Storage (S3, EBS, EFS, Backup)
+Thu - Compute (EC2, Lambda, EMR)
+Fri - Databases (RDS, Redshift, NoSql(DynamoDB), Athena)
+Sat - Security (VPC, IAM)
+Sun - Monitoring & Governance (CloudWatch, CloudTrail)
+
+--------------------------------------------------------------
+
+On-prem (Infrastructure) - (Cloudera, Hortonworks)
+
+Cloud  (cloud service providers)-(Aws, Azure, Gcp)
+
+On-Prem Adv:
+Control
+Secure 
+
+Cloud Adv:
+Disaster Recovery, Data backup - (Reliablity)
+Scalable(up, down)
+Cost-effecitiveness (pas-as-you-go)
+Global reach - (Availablity)
+Security 
+
+
+What ?
+Renting IT services from providers Instread of owning them
+
+How ?
+Services are delivered over the internet, on-demand, and pay-as-you-go
+
+Why ?
+No upfornt cost, scalability, availablity, (we can focus on business instead of infrsatrcuture)
+
+
+Cloud Deployment Models:
+Public: Owned by providers (Aws), just rent
+        Public Transport (Metro, bus)
+Private: Company dedicated infrsatrcuture (they build private datacenters for security compliance, control)(expensive)
+        Owning a car 
+Hybrid: Both combination (Flexible)
+
+
+
+OSI Model:
+Application Layer (Front end application)
+presentation layer (Encryption, decryption, format)
+session layer (start/stop)
+Transport layer (protocls)(Tcp/Udp)
+Network Layer (Ip)
+Data Link layer (data packets)
+Physical layer (optical fibers, wifi)
+
+
+
+Cloud Service Models:
+Iaas: Infrastructure (u manage Os, Apps)(more control but also resposbility)
+      eg: Empty flat (furniture, decoration)
+	  EC2, Ebs, VPC
+Paas:  Infrastructure, Os (middleware) (u manage Apps)
+      eg: Furnished flat (Mana things)
+	   Lambda, RDS, Beanstalk 
+Saas: Ready-to-use software application
+      eg: Staying in a hotel (enjoying, everything is provided)
+	  Google drive, Gmail, Office365
+	 
+
+200+ Services 
+
+
+***Shared Responsibility Models***
+Aws manages the security of the cloud (hardware, infra)
+You manage the security in the cloud (apps, data, IAM)
+eg: Hostel Security Owner, room lock locker lock
+
+
+***Region, AZ, data centers***
+Regions - Physical location (Mumbai, singapore, virginai...)
+Availablity Zone (3)
+Data center
+
+Aws Intercation:
+Management Console
+Aws CLI
+SDK
+-------------------------------------------------------------------------
+Free Tier, pricing Models
+IAM 
+VPC 
+Cost & Billing
+
+
+1 - Always Free (No time limit) (Lambda, DynamoDB 25GB)
+2 - 12 Months Free after signup (EC2 -> 750 hrs/month , S3 -> 5GB, RDS -> 750 hrs/month)
+3 - Free Trails (Short period)
+
+Pricing Models:
+Aws follows pas-as-you-go, different different "pricing options"
+ 
+1. On Demand: Pay per hour/second, no commitment
+              unpredictable workloads, testing 
+2. Reserved Instances/Saving Plan: Commit 1 to 2 -> huge discounts
+              steady-state workloads 
+3. Spot Instances: Unused, 90% discount (Interrupt)
+4. Dedicated Hosts: Phsyical server dedicated to you (Expensive)(Compliance-heavy industries)
+
+eg:
+Hotel room 
+Rent
+Last-minute discount seats
+Buying entire house 
+
+
+IAM(Identity Access Management): (Authehntication + Authorisation)
+(Root, User, Griups, Policies, Roles)
+
+Root: Admin(Main) - email, pwd (Whole access)
+
+User1 (p1): Person who has to access aws services (S3)
+User2 (p2): DB
+User3 (p3): Kubernetes
+
+Policies: rules for what to access 
+
+Groups:
+Dev  (p1) - 1,3,4
+Testing (p2) - 5,6,7
+IT (p3) - 8,9,10
+
+Roles: Services accessing other services
+       Temporary access 
+	   EC2 wants to access S3
+
+
+VPC:(Virtual Private Cloud)
+VPC 
+IP address range(CIDR)
+Subnets (Private, Public)
+IGW
+Route tables
+NAT Gateway
+Security Groups
+
+
+Billing:
+Cost Explorer
+Budgets (Alarm)
+Consolidated billing
+
+----------------------------------------------------------------
+
+Storage:
+(S3, EBS, EFS, Backup)
+
+
+S3(Simple Storage Service):
+Any kind of data, Unlimited storage
+
+Bucket: Unlimited 
+Object: 5TB
+
+Ni data region, but globally accessible
+any where any time access 
+
+What: Storage solution / Object stoarge
+How: Buckets, Objects
+Why: Scalable, Availability, Reliability(11 9's), Cost-effecite, Perfomance, Secure(encrypt,bucket policies, acl)
+
+
+Bucket: Container
+Objects: files
+1. data: file 
+2. metadata: size, type, date 
+3. id: unique identify
+
+
+Security: Encryption, Bucket Policy, ACL 
+
+Storage Classes: (Frequeny of access, cost)
+Standard, IA, One-Zone IA, Intelligent tiering, Glacier, Deep Glacier 
+
+
+S3: Global
+
+EFS: Elastic File System (Region)
+     Multiple Ec2 can access this 
+     
+EBS(Ealstic Block stoarge): The persistent stoarge attached to Ec2
+                            Perfomance
+
+-------------------------------------------------------------------------------------------
+
+Compute:
+EC2 (os+conf+app)
+Lambda (app)
+EMR (cluster)
+
+
+
+EC2(Elastic Cloud Compute):
+Virtual Server
+
+
+Machine (Cpu + Mem + disk) - Virtual machine/server/instance, compute instance
+Elastic - Scale up, Scale down 
+
+What ?
+Why ? 
+
+On-Prem:
+Physical Servers 
+Cost High
+Management (upgrades, security/compliance)
+
+Cloud:
+Virtual server 
+Iaas
+No management (OS, Configuration, Resources, libraries, depenendaces)
+We have to terminate
+Low cost (pas-as-you-go)
+
+AWS Region (world)
+
+EC2 (Application)
+
+
+Instance Types: (Purpose, requirement)
+General
+Memory optimised
+Compute optimised
+Storage optimised 
+Accelrated computed 
+
+
+Lambda: Compute 
+Serverless 
+We don't manage servers, we just focus on code 
+Aws manages everything, we can just on application code 
+
+Event driven --> Functions --> Destination
+
+Adv:
+Management Low 
+Cost Low (Automatic tear down)
+pas-as-you-use 
+
+
+EMR: Elastic map reduce (data engineering)
+Managed bigdata framework
+
+bigdata frameowrk (spark, hive, huve, tez....)
+
+
+Challenges (Stoarge, Processing)
+
+Clusters, Distributed framwork
+
+hadoop (bigdata)
+servers, os, runtime
+
+
+
+Emr cluster: Group of servers(ec2)
+
+Arch: Primary(1 sever), Core(n server), Task(Optional)
+
+
+S3 --> EMR Clsuter(process) --> S3
+
+-------------------------------------------------------------------------
+DB (Information store)
+
+
+Structured   (tables, csv)
+Unstcrutured (Images, audios, videos)
+Semistcrured (Json, emails)
+
+
+Relatinal/SQL databases (MySql, Sql serevr, oracle, postgreSQL)
+RDBMS - Relational - (Tables)(rows, columns)(schema) - SQL
+(Structured)
+
+No Sql databases (DynamoBD, mongodb, cassandra)
+NoSql - No Schema(Flexible schema) - API call/specific langauge
+(Unstructured/Structured/semi-strcutured)
+***Very Fast***
+
+Uber(Huge of data)
+Ride request: Response within secs
+ 
+DB vs DWH
+
+DB (D2D transactional)
+Low amount of data 
+OLTP (online transactinal processing)
+Hot data
+
+DWH (Analysis,Reporting)
+Huge amount of historical data 
+OLAP (online analytical processing)
+Cold data
+
+
+Aws:
+Relational database service (RDS)
+No Sql database services (DynamoDB, DocumentDB, Neptune, Elastic cache)
+Redshift 
+
+
+
+1. Relational databse service (RDS):
+Managed relational database server
+
+
+Laptop -- chrome -- mysql -- install -- setup -- queires
+EC2 -- Install mysql -- setup -- process -- queires 
+
+RDS: 
+"RDS Instance" launch (infrastructure aws manage)  {EC2 launching, engine setup, patches, updates, backup, scaling}
+Basic configuration
+Queries
+
+Suppoted Execution Engine:
+MySql
+Oracle
+Sql server 
+PostgreSQL
+MariaDB
+AWS Auorara (AWS OWN)
+
+Features:
+Backup S3 (Automatic Snapshots)
+MultiAZ ( different AZ ) - High avaible 
+Read Replicas
+Security 
+Monitoring 
+Scaling
+
+usecases:
+OLTP  (DDL)
+
+Cost:
+Free tier: 12 months , 750hr/month 
+Instance Type, Storage, Backup
+
+
+DynamoDB:
+Fully Managed No SQL database 
+Flexible Schema, Unstcrutured 
+"k-v, JSON"
+Near real-time
+***High Performace: milli-seconds***
+***Fast + Scalable***
+
+
+Table (Items, atttibutes)
+Primary Key (Partiiton Key + Sort Key)
+
+Capacity Modes:
+On demand (Unpredicatble)
+Provisioned (Predicatble)
+
+Backups S3
+
+Advance Topics: DAX, Streams, TTL
+
+Usecases:
+Gaming, IOT
+Real-time bidding auctions
+
+Pay:
+Read&Write requests
+Storage 
+
+
+AWS Redshift:
+(DHW)
+Full managed
+OLAP, not transactions
+Complex queires
+
+Cluster:
+Leader Node : Query/data distribute
+Compute Node : Data Store, processing 
+
+MPP (Massive parallel processing)
+
+Columnar Storage (ORC, Parquet)
+
+Use:
+Analyitical workloads 
+
+Scalability
+
+Pay:
+Nodes 
+
+/////////////////////////////////////////////////////////////////////////////////////
+
+CouldWatch: Monitoring and observability service 
+eg: Doctor checking your body condition (monitoring health)
+
+Collects metrics, logs, and events
+Sets alarms
+Create dashboards
+
+Cloudwatch helps you keep your aws environment healthy and resposive
+
+
+CloudTrail: Auditing/Logging service
+eg: CCTV camera recording what actions are taken (auditing activity)
+
+Logging service that records who did that, when, and from where in your aws account
+Captures console, cli, api calls 
+
+Events History 
+S3 Stores 
+Securit/Compliance 
+
+Together: Full vsisibility + accountability
+
+
+
+-------------------------------------------------------------------------------------------------------------------
+
+KMS (Key management service): ***AWS Handles encyption code**
+Ensure data is protected at rest and transit
+Encryption keys
+S3, EBS, RDS 
+
+S3 --> app 
+
+
+Elastic Beanstalk:
+Paas 
+Without beanstalk: Create Ec2, install runtime, scaling, app code -> lot og manual work
+With beanstalk: Code --> aws does everything 
+
+Why ? Deploying applications 
+Simply give application code, beanstalk sets up the servers everything automatically
+"Upload code, inka nv chill avvu, aws takes care of everything"
+
+
+CloudFormation:
+Infrastructure as a code 
+
+You define AWS Services in a Template(Yaml/Json)
+Aws then creates all resources for u 

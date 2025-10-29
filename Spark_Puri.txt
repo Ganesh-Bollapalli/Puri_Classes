@@ -1,0 +1,559 @@
+Bigdata:
+-------
+Huge amount of data
+
+4V: Volume, Velocity, Variety, Veracity 
+
+
+reel (1 min)(100 MB) -> phone (takkuva storage) (32GB)(4 cores)
+ 
+mrrg (20 hr)(100 GB) -> laptop (ekkuva stoarge) (500GB)(16 cores)
+
+social/bank/IOT (Continous)(TB/PB)  -> we can't store in single machine
+
+
+Challenges:
+----------
+Stoarge (disk)
+Processing (CPU Cores)
+
+Traditional RDBMS:
+Only Strctured data 
+Can't Scale for TB/PB
+
+Models:
+------
+Monolithic : Single Machine/Server (100TB)(4k cores) - Vertical scaling 1 Machine (100TB + 50TB)(4k cores + 1 cores)
+
+Distributed : Multiple Machines/Servers
+ 100 servers/machines   10TB + 500 cores 
+ + 50 machines 
+ + 20 machines
+ 
+
+Solution:
+Hadoop(Bigdata Framework):
+-------------------------
+Cluster (combination of many machines/servers)
+Distrbited framework/system (Parallel processing)
+
+
+Monolithic :
+1000 papers correct (each paper 2min)
+1 teacher
+Sequential
+1 by 1  (2000 min)
+
+
+Distributed :
+1000 papers correct 
+100 teachers (cluster)
+Parallel
+10 by 10 (20 min)
+
+
+
+Hadoop: (Open source)
+Package(Many tools)
+Open Source: No help, limited services
+
+Vendors:
+1. Hortonworks
+2. Cloudera
+3. MapR
+
+Storage: HDFS
+Resource Managemnt: YARN
+Processing: MapReduce 
+SQL Processing: Hive
+Scripts Processing: Pig
+No SQL Processing: Hbase
+Co-ordination: ZooKeeper
+Import/Export: Sqoop
+Scheduling: Oozie
+
+------------------------------------------------------------------------------------------
+
+Storage HDFS:(Hadoop Distrbited File System)
+
+file 100GB
+100 GB data -- blocks -- stores across multiple machines 
+
+Hadoop 1.x -- block size 64MB 
+Hadoop 2.x -- block size 128MB
+
+1GB - 1024MB
+1024MB/128MB - 8 Blocks
+No of blocks = File size/block size
+
+Cluster(4M)
+M1   M2   M3   M4
+2b   2b   2b   2b
+
+Hadoop(Any tool) - Architecture
+Master SLave Architecture 
+
+
+1 Master (co-oridnate/Manage)
+
+N Slaves (original work)
+
+
+Name Node(NN) - Multiple Data Nodes(DN)
+M1          - M2 M3 M4 (8 blocks)
+
+replication-factor=3 (fault-tolerance, high availablity)
+
+
+Processing : MapReduce (Complex Java code)(disk)
+
+Two Phases : Map - Reduce
+splitter - map - combiner - sort+shuffle - reducer
+
+Architecture: Master Slave 
+
+Job Tracker (JT)
+Task Trackers (TT)
+
+
+file.txt 
+car
+car 
+ball 
+fury
+fury
+fury
+
+op
+car 2
+ball 1
+fury 3
+
+------------------------------------------------------------------------------------------------
+(Machine = Servers = Nodes) (Resources)(Memory(Disk+RAM) + CPU Cores)
+
+Hadoop 1.x
+Stoarge: HDFS
+Processing: MapReduce
+
+Job Tracker, Task Trackers (Mapreduce)
+Name Node, Data Nodes (HDFS)
+
+
+JT: Jobs shceduling + resource manage + tasks monitor
+TT: where actual tasks runs (map reduce phases)
+
+
+
+
+Hadoop 2.x : 
+Processing: MapReduce/Hive/Spark
+Resource management: YARN
+Stoarge: HDFS
+
+
+Name Node, Data Nodes (HDFS)
+Resource Manager, Node Managers (YARN)
+
+Cluster (4M) Each machine 4 cpu cores + 32 GB
+M1   M2   M3   M4
+RM   NM   AM   NM
+JVM COntainers (SOme resources)
+Ni tasks run avthai 
+
+
+1 RM: Global resource manager 
+1 AM: tracks task and asks RM resources 
+N NM: ACtual tasks containers lo run avthai  (Map Reduce)
+
+
+----------------------
+
+Data Processing: Map Reduce (Complex Java code)
+
+public class Map 
+public  class Reduce 
+
+Facebook - SQL Developers - Hive Tool ( Sql use chesi hdfs lo unna data ni process chestadhi )
+Yahoo - Pig Tool (Scripts )
+
+
+Hadoop (HDFS + YARN + MAP REDUCE)
+
+User -- Hive (SQL)  --> Map reduce Jobs ga convert avthai --> hdfs data access chestadhi
+
+
+HIVE: DWH (Structured data)(Tables)
+Huge amount of historical data 
+analysis/complex queires, reporting 
+
+
+Data: HDFS 
+Hive: Metadata (Schema)
+
+Sql queires -- map reduce jobs -- hdfs 
+
+Hdfs
+emp.csv 
+id, name, age
+1, fury, 26
+2, puri, 22
+3, teju, 27
+
+Hive 
+Schema (metedata)
+Metastore(hold schema)
+
+emp_schema
+id int
+name string
+age int 
+
+
+SQL 
+select id, age from emp;
+
+
+
+
+Sqoop: (Light weight ETL/ Data Transfer tool)
+Import/Export 
+
+
+RDMBS <----> HDFS/Hive/Hbase (Hadoop)
+
+Import 
+external databses  -----> HDFS (Hadoop)
+Export
+external databses  <----- HDFS (Hadoop)
+
+
+
+HDFS: Unix 
+Mapreduce: Java 
+Hive: SQL 
+Spark: Java/Scala/Python/R/SQL 
+Sqoop: Commands
+
+
+Sqoop --import 
+--connect jdbc..........
+--username XYZ
+--password 123
+--table emp
+--target-dir/warehouse-dir  hdfs://....................
+--num-mapper/m 4(default)
+
+4 files create avthai 
+
+------------------------------------------------------------------------------
+hands-on (screen)
+Resources (Imagine)
+Application Flow (Imagine)
+
+SPARK:
+
+Hadoop 1.x: HDFS(NN, DN) + MapReduce(JT, TT) 
+block size : 64MB (1GB - 16 blocks)
+
+Hadoop 2.x: HDFS(NN, DN) + YARN(RM, AM, NM) + MapReduce 
+block size: 128MB (1GB - 8 blocks)
+
+MapReduce(Phases): MAP + Combine + Sort/Shuffle + REDUCER
+
+
+Facbook+yahoo: SQL/Scripts (Hive/PIG)
+Hive: SQL Queires --> Mapreduce --> HDFS data fetch
+Hive(Execution Engine): data:HDFS, metstore:metadata/schema
+
+MapReduce drawbacks:
+Complex Java 
+Slow (disk)(ROM) - Multiple IO operations of HDFS 
+Batch Processing (Daily, Weekly, Monthly, Yearly)
+Additional Tools (Mahout, Impala/Drill, Storm, GraphX)
+
+
+Spark:
+Who ?
+DataBricks(Spark developed)
+Hadoop ki ichesaru (Open Source)
+Spark major developement (DataBricks)
+
+Spark was initially developed in Scala 
+
+What ?
+Open-Source ligheting speed Distributed processing Framework/Computaional framework 
+Spark: No Storage, Execution engine 
+
+Why ?
+Adv:
+Scala/Python/Java/R/SQL
+Fast (In-Memory)(RAM) 100X faster
+Batch & Real-time
+Unified Execution engine (SparkMlib, SparkSQL, Grahplib, SparkStreaming)
+
+High-level Picture:
+Spark Core (Execution Engine)
+Programming Languages (Scala/Python/Java/R)
+Cluster Management (YARN/mesos/standalone)
+Spark API (SparkMlib, SparkSQL, Grahplib, SparkStreaming)
+
+Spark Ruuning Modes:
+1. Batch Mode (file.py, file.scala, file.java)
+Production
+file.py 
+cmd1
+cmd2
+
+2. Interactive Mode (command mode)(Jupyter notebook)  (Spark-shell, pyspark3)
+Testing/Devlopement/Learning
+> cmd1
+> cmd2
+
+
+Spark Architecture:
+Master-Slave
+1 Master 
+N Slaves 
+
+
+Driver (Master)
+Executors (Slaves)
+
+
+Spark Working (Machines wise) :
+----------------------------
+1. Driver picks the code and interprets the code
+2. It runs the main function
+3. It creates entry point sc or ss 
+4. SC/SS connects driver with cluster manager  (communication)
+5. Negotiates Resources with RM in NM based on code
+6. Resource manager Allocates recources (executors)(memory + cores)
+7. executor registers with driver
+8. Tasks divide chesi executors ki istadhi
+9. executors runs the tasks returns output to driver
+
+
+
+Entry Point:
+----------
+What ?
+SparkContext/SparkSesion (Communication, py4j laucnhes JVM Containers)
+
+SparkContext Start - Spark Program/Job/Application start
+SparkConext Stop - Spark Program/Job/Application end
+
+How ?
+(Max sc will be created automatically in interactive mode)
+
+import pyspark
+from pyspark import SParkConext
+sc=SparkContext("fury").getOrCreate()
+
+rdd - collections(no schema) - no sql/no optimizations 
+(More control over data)
+
+df - tables(schema) - sql/optimization
+
+ds
+
+
+1) RDD 
+Spark data Representation:
+-------------------------
+RDD: Spark core basic abstraction
+Abstraction/representation of data/fundamnetal data structure of data
+***Defination: Partitioned collection of objects***
+
+rdd -> reselient distributed dataset
+Resilient: Fault-tolerant (Lineage Graph)
+Distrbited: Partitions ga spread across cluster 
+Dataset: Collections 
+ 
+
+rdd -> {1,2,3,4,5,6}
+No Schema 
+Python collections(List/Array)
+rdd works with sparkcontext
+
+Features:
+Immutable: Once created, we cannot change
+Partitioned: Collection partitions ga distributed avtadhi across cluster 
+Persist: RAM Save cache/persist
+
+
+a) How to create :
+1. paralleize (existing collection)
+data=[1,2,3,4,5,6]
+rdd=sc.parallelize(data)
+
+# rdd -> {1,2,3,4,5,6}
+
+2. textFile (external storage)
+puri.txt 
+hi, i am puri 
+i am from sklm
+ok bye 
+
+rdd = sc.textFile("puri.txt")
+
+# rdd -> {line1, line2, line3}
+
+3. Transformations 
+rdd -Transaformation-new_rdd
+
+
+b) Operations :
+
+Transaformations: rdd teskoni some logic, returns new rdd   (rdd-T-newrdd)
+Actions: rdd teskoni some logic, result   (rdd-A-result)
+
+
+Transformations(15):
+------------------
+Lazy (will not execute immediately)
+
+1. map (each object applies some logic, returns same no of objects)(1 to 1)  (n ip - n op)
+rdd1=rdd.map(lambda line: len(line))
+
+2. flatMap (each object some logic, 0 or n objects) ( 1 to 0/n)
+rdd1=rdd.flatMap(lambda line: line.split(" "))
+
+3. filter (filter)
+rdd1=rdd.filter(lambda word: word=="fury")
+
+4. reduceByKey/groupByKey 
+rdd1=rdd.reducebyKey(lambda x,y:x+y)
+
+5. sortByKey 
+rdd1=rdd.sortByKey()
+
+6. join
+rdd3=rdd1.join(rdd2)
+
+7. union 
+rdd3=rdd1.union(rdd2)
+
+8. distinct 
+rdd1=rdd.distinct()
+
+10. repartition/coalesce
+rdd.repartition(10)  - no of partitions increase
+rdd.coalesce(4)  - no of partitions decrease
+
+11. sample/randsomsplit
+
+12. scan/cogroup
+
+
+Actions(10):
+Triggers the code 
+
+1. reduce 
+res=rdd.reduce(lambda a,b :a+b)
+
+2. count
+res=rdd.count
+
+3. collect
+returns elements in an array 
+res=rdd.collect()
+# [1,2,3,4]
+
+4. take(n)
+res=rdd.take(3)
+# [1,2,3]
+
+5. saveastextFile
+rdd.saveastextFile("path")
+
+6. countByValue 
+
+7. foreach 
+
+8. top(n)
+
+9.  fold
+
+10. aggregate
+
+-----------------------------------------------
+
+import pyspark
+from pyspark import sparkContext
+
+sc=SparkConext("furygani").getOrCreate()
+
+rdd=sc.textFile("fury.txt")   // rdd={l1, l2, l3}
+
+rdd1=rdd.flatMap(lambda line: line.split(" "))
+
+rdd2=rdd1.map(lambda x: (x,1))
+
+rdd3=rdd2.reduceByKey(lambda x,y: x+y)
+
+rdd4=rdd3.map(lambda (x,y):(y,x)).sortByKey()
+
+rdd4.take(3)   
+#[(3, fury), (2, i), (2, am)]
+
+print(res)
+
+sc.stop()
+
+
+---------
+
+Nodes/Node Managers/Machines/Serevers
+
+Executors (Resources)(memory+cores)
+
+2 Exec - each Exec 2GB + 4 cores
+
+Total cores 8 
+
+
+1GB
+
+partitionSize = min(file_size/no.of cores, 128MB)
+
+no_of partitions = filesize/partitionsize 
+
+partitionsize = min(1024/8, 128MB)
+partitionsize = min(128MB, 128MB)
+partitiosize = 128MB 
+
+
+no_of partitions = 1024/128 = 8 partitions 
+
+
+Each core runs 1 partition ( task)
+
+task = each core running single partition 
+
+no of task = no of partitions = 8
+
+Paralleism: no of task running parallely = 8
+
+-----
+
+1 Exec - each Exec 2GB + 4 cores
+
+partitionSize = min(file_size/no.of cores, 128MB)
+no_of partitions = filesize/partitionsize 
+
+FileSize=1GB 
+
+partitionSize= min(1024/4, 128MB) = min(256, 128) = 128MB 
+noofpartision = 1024/128 = 8 partitions 
+
+2 cycles 
+1 cycle - 4 cores 4 p 
+2 cycle - 4 cores 4 p 
+
+
+no of tasks = no of partitions = 8 tasks 
+paralleism = 4 
+
+
+--------------------------------------------------------------------------------------------

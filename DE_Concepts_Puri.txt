@@ -1,0 +1,520 @@
+Day 1: GitHub
+Day 2: CI/CD
+Day 3: Agile Methodolgy (SDLC, Jira)
+Day 4: DB vs DWH vs NOSQL DB, data lake, data lakehouse, Delta
+Day 5: DWH - (Types of loads-Incremental, Full load, CDC), Data Modelling, SCD 1,2,3
+Day 6: Unix Commands
+Day 7:
+
+------------------------------------------------------------------------
+
+Git vs GitHub:
+-------------
+"Open Source"
+
+Git: Version Control System
+1. Sharing: Common code sharing platform accross multiple teams/individual
+2. VCS: versions are tracked by commits
+
+file.py
+a+b  v1  "addition of 2 number"
+a+b+c   v2  "addition of 3 number"
+a+b+c+d   v3 "addiiiton of 4 number"
+
+Can see who did the changes and what and when they did the changes
+
+Git: vsc where teams collobarate code store, manage, share
+
+"CLI Git Commands run"
+
+Centralized vs Distrbuted
+Fork: Copy of our entire code
+
+
+GitHub: Visual Web Interface which hosts repositories
+
+
+
+Commands:
+
+CLI - Commands  (Local/IDE)
+GitHub - Clicks
+
+
+1. Github -- changes -- push
+2. local -- push 
+3. branches
+4. PR
+
+
+-----------------------------------------------------------------
+
+CI/CD: (Continous Integration/Continous Delivery/Deployment)
+Automates software development process
+
+Environemnts: Dev, Pre(Uat), Prod
+(Servers)
+Dev: Developer code develop/changes
+Uat: For testing and ready to deploy to prod
+Prod: Which is live running
+
+Bank:
+Files(src)
+Tables(tgt)
+
+Code: GitHub repo 
+
+Test:
+Unit test:
+Integration tests:
+
+System tests:
+Performance test:
+Uat tests:
+
+
+Github -- "addition" repo 
+file.py 
+x=a+b 
+print(x)
+
+
+file.py
+def add(x,y,z)->int:
+    x=a+b+c
+    return int	
+
+1. pull
+2. branch
+3. changes 
+4. push 
+
+
+AUtoamted
+Code Build, Test
+
+Build: Maven, Sbt, Gradle
+Test: Junit, Selenium
+
+Dev: Code develop/changes 
+Unit tests (individual components)
+Integration test(Components combinedly working or not)
+
+hive -- spark -- delta
+
+PR (CI)
+CI (Build, Test)
+Merge 
+Main/Master
+
+(CD)
+
+Uat(Pre) - QA/UAT/Testing team
+1. System testing 
+2. UAT Testing (business expected output)
+3. Perfomance testing
+
+"Approval"
+
+(CD)
+
+Prod 
+Live 
+Monitor
+
+----
+Manual (Build, Test)(Deploy) -- Human effors, Long 
+Automated (Build, Test)
+
+CI: Build(maven/gradle), Test(junit/delenium)
+Jenkins,GitActions
+CD: Deployment(Ansible)
+
+-----------------------------------------------------------------------
+
+Project Management Methodolgy:
+-----------------------------
+Waterfall Methodolgy:
+
+Linear, Sequantial, Structured
+Multiple Phases, After competion of one phase only we can strat other
+
+Requirements Gather 
+Design
+Develop 
+Test 
+Deploy
+Maintain
+
+Final submission
+
+Fixed Scope:
+Longer timelines:
+
+Product: Mobile application, Building, Bridge
+
+Adv: Clear, Structured, Fixed
+Diadv: Inflexible, late Issues discovery , Customer Interaction
+
+
+Agile Methodology:
+
+Flexible, Iterative, Incremental approcah
+Continous customer collbaration, Continouse imporvement, continouse delivery, continous feedback
+
+Product: Mobile Application
+
+Sprint: time boxed 2-4 Weeks
+2 weeks
+
+Sprint 1: Login, signup
+Sprint 2: Bank balance
+Sprint 3: UPI payments
+Sprint 4: Money transfer
+
+
+Adv: Felixibility, Faster, Collobartion
+
+
+Scrum: Agile Methodolgy Framework
+Provdes strctured way to iteratively & Incrementally delivery products
+
+Roles: Product Owner, Scrum Master, Development
+Meetings: Sprint Planning, Scrum/Daily Standup, Sprint review, Sprint retrospective
+Work Items/Artifacts: Product Backlog, Sprint Backlog
+
+
+Project Manageent tool:
+Jira (Atlassin tool)
+Tracking work, oragnize tasks
+Bugs, Issues, user stories, tasks 
+
+To do, blocked, in progress, dev, testing, done
+
+
+Product Balcklog:
+Login 
+Signup
+bank transfer 
+bill payments 
+upi payments
+card details
+
+Sprint Backlog:
+Login 
+Signup
+(Features)
+
+User stories/Tasks
+Dev1: Database data ....
+Dev2: Extract code 
+Dev3: Dashboard develop
+Dev4:
+Dev5:
+
+--------------------------------------------------------------------------
+*
+?
+
+
+ls a?.sh
+pwd (present working directory)
+cp C:/user/Downloads/*.sh C:/users/documents/capgemini/puri/
+mv C:/user/Downloads/file.sh C:/users/documents/capgemini/puri/
+rm C:/user/Downloads/file.sh
+
+mkdir fury
+rmdir fury 
+
+read: cat file.sh 
+create: vi file.sh (edit)   (many options)
+create: cat>file.sh  ctrl+d
+
+touch file.sh  (empty file)
+
+cd ~
+cd .. (one step backwork)
+cd Downloads 
+rm file.sh
+
+head 
+tail
+
+command -options
+
+rm -d dir 
+rm -f file.sh 
+rm -R (recursve)
+
+chmod 777 fie.sh
+chgrp, chown
+
+
+|
+<
+>
+>>
+
+Advance commnds:
+grep
+awk
+sed (stream editor) (print, delete, substute)
+cut 
+sort
+tee
+find
+
+------------------------------------------------------------
+
+Schema evolution: columns add, remove, datatype
+
+
+File formats:
+------------
+Row-based:
+
+1, puri, 22
+2, fury, 26
+
+Adv: Quick Writes, OLTP
+Dis adv: Slow Read, Compression
+
+Ex: CSV, JSON, AVRO
+
+CSV: Simple plain text, one record per line, human-readable, no schema, delimiter, no nested
+JSON: Semi-stcrtured (k-v), human-readable, no schema, flexible, nested
+AVRO: binary, schema evolution, file paina schema, nested
+
+
+Column-based:
+1, 2
+puri, fury
+22, 26
+
+Adv: Quick Reads, OLAP (Complex queires), Compression
+Dis avd: Slow writes
+
+Ex: ORC, Parquet
+
+ORC: Columnar, Hive, Compression(300 MB), Indexing 
+Parquet: Columnar, Spark, Snappy Compression(400 MB), Nested data, schema evolution 
+
+DB vs DWH 
+DB: OLTP, Wirtes, low data (CRUD)
+DWH: OLAP, Reads, Huge historical data (Complex Queires)  -- Reporting
+
+E --> T --> L
+E(DB/Files) ---> T(Spark/sql) --> L(DWH)
+
+DB(Information)
+Files, SQL, No SQL 
+
+SQL: Strutured, Fixed schema
+No SQL: Semi-strcture/unstrctured, flexible, fast(low latency)
+
+
+
+Data lake vs data warehouse
+
+data lake (s3/HDFS)
+central repository
+raw native format 
+Any data (strcutred, semi,un)
+cheap
+faster storage
+
+data warehouse (hive/redshift)
+Strctured
+processed/cleaned (Analysis)
+Schema 
+Performance, Expensive
+
+
+
+data lakehouse 
+(data lake + data warehouse)
+raw + stcrtured
+cheap  
+perofmance
+
+
+delta 
+Open source file formats
+(it is the implementation of data lakehouse)
+
+parquet files midha build chesaru using transaction_log
+Many advantages (ACID, schema evolution, versioning, time travel)
+
+------------------------------------------------------------------------------
+
+ETL/ELT:
+Src - Extract - Transform - Load - Tgt
+
+Extract Load Transform 
+
+Types of Load:
+Full Load 
+Incremetal Load 
+Delta 
+CDC
+
+1. Full Load
+Load entire dataset everytime
+
+Adv: Smalled datasets 
+Diadv: Larger datasets 
+
+truncate table tgt;
+
+insert into tgt 
+select * from src;
+
+
+2. Incremental Load 
+Load only new data since last load (date, timestamp)
+
+src 
+id, na,e, age, last_udt
+1, puri, 22, 28-09
+2, fury, 26, 28-09
+3, tej, 27, 29-09
+
+tgt 
+1, puri, 22, 28-09
+2, fury, 26, 28-09
+3, tej, 27, 29-09
+
+
+insert into tgt t
+select * from src s 
+where s.lst_updt > ( select max(lst_updt) from tgt );
+
+
+3. Delta Load 
+Load only changed/new records, skip unchanged
+
+(No full load)
+10M,   10k changed, 5k new 
+
+src 
+id, na,e, age
+1, puri, 23
+2, fury, 26
+3, teju, 27
+
+tgt 
+1, puri, 23
+2, fury, 26
+3, teju, 27
+
+Merge into tgt t 
+using src s 
+on t.id=s.id and ( t.name <> s.name or t.age <> s.age )
+When matched then 
+   update set t.name=s.name, t.age=s.age 
+When not matched then 
+   insert (id, name, age)
+   values (s.id, s.name, s.age)
+   
+   
+4. CDC (Change Data Capture)
+
+Inserts + Updates + Deltes
+   
+src 
+id, na,e, age
+1, puri, 23
+2, fury, 26
+4, stk, 27
+
+tgt 
+1, puri, 23
+2, fury, 26
+4, stk, 27
+
+
+Merge into tgt t 
+using src s 
+on t.id=s.id and ( t.name <> s.name or t.age <> s.age )
+When matched then 
+   update set t.name=s.name, t.age=s.age 
+When not matched then 
+   insert (id, name, age)
+   values (s.id, s.name, s.age)
+When not matched by source then 
+  delete 
+
+
+----------------------------
+
+Data Modelling:
+
+DWH (data ela organize)
+Tables
+
+1 Table: 1k cols, 1M rows (too slow)
+
+Customers
+Orders
+Products 
+Sales
+Transactions 
+
+types of tables 
+fact tables: Measurable/quanity info (Sales, Txn)
+dimensional tables: descriptive/defination info (Customer, Orders)
+
+
+1. Star Schema:
+1 FACT, DIMESNIONL TABLES (DENORMALIZE)
+
+
+2. SnowFlake Schema:
+1 FACT, DIMESNIONL TABLES (NORMALIZE)
+
+Normalise: tables ni further ga some tables 
+Denormalize: 1 single table 
+
+------------------------------------------
+
+SCD:
+
+Slowly Changing Dimensional
+
+
+SCD 1: (overwrite)
+SCD 2: (full history)
+SCD 3: (limited history)
+
+cust_num, name, addr 
+123, puri, bng 
+
+SCD 1:
+update tgt t 
+set addr=new_addr 
+where cust_num=123;
+
+
+cust_num, name, addr, act_flag 
+123, puri, sklm, 0
+123, puri, hyd, 0
+123, puri, bng, 1
+
+SCD 2:
+update tgt t 
+set act_flag=0 
+where cust_num=123 and act_flag=1;
+
+insert into tgt values(123, puri, bng, 1)
+
+SCD 3:
+
+cust_num, name, curr_addr, prev_addr 
+123, puri, bng, hyd 
+
+update tgt t 
+set curr_addr=new_addr, prev_add=curr_addr
+where cust_num=123;
+
+
+

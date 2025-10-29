@@ -1,0 +1,701 @@
+SparkCore
+rdd (sc)
+features:immutable, partitioned, collection, no schema, no optimization, more control over data 
+
+SparkSQL
+df (ss)
+ds
+featues: Tabluar in nature, schema(cols, datatypes), optiization
+
+------------------------
+Progamming steps
+
+1. import
+2. entry point (sc/ss)
+
+3. rdd/df/ds create
+4. Operations(T/A)
+5. Write 
+
+
+------------------
+-> rdd
+import pyspark
+from pyspark import sparkContext
+
+sc=SparkContext("fury").getOrCreate()
+
+data=[1,2,3,4,5]
+1. rdd = sc.parallelize(data)
+2. rdd = sc.textFile("hdfspath")
+3. rdd - T - newrdd
+
+Transformation/Actions
+
+Write
+
+
+-> df/ds
+import pyspark
+from pyspark.sql import sparkSession
+from pyspark.sql.functions import *
+from pyspark.sql.datatypes import *
+
+spark=SparkSession.builder().master("yarn").appName("fury").getOrCreate()
+
+1. df = spark.createDataFrame(data)
+2. df =spark.read.load("path")
+3. df - T - newrdd 
+
+---------------------------------------------------------
+
+Transofmration:
+
+map
+flatMap
+filter
+reduceByKey/groupBykey
+sortByKey
+
+fury.py
+
+import pyspark
+from pyspark import sparkContext
+
+sc=SparkContext("fury").getOrCreate()
+
+data=[2,2,2,4,4,6,8,10]
+rdd = sc.parallelize(data)
+
+rdd1=rdd.map(lambda x:x*2)
+rdd2=rdd1.filter(lambda x: x%2==0)
+rdd3=rdd2.map(lamba x:(x,1))
+rdd4=rdd3.reduceByKey(lambda x,y:x+y).map(lambda (x,y):(y,x)).sortByKey
+
+rdd4.top(1)
+
+Lineage graph(dependany graph): rdd dependancies, how rdd is formed and its entire heirarchy (Tranformations)
+(fault-tolreance): if any rdd is lost, we can build it using its graph 
+(logical plan)
+
+DAG(Directed Acyclic graph): Once ACtion is caledd DAG is created (physical execution plan), Execution start
+
+
+
+Cache: Temporaritly store RAM(only memory) the rdd which are repeatdly(so that we can avoid recompuation)
+Perist: Stoarge.levels(m+d, only m, only d)
+(Temporary)
+
+Checkpointing: data reliable storage (HDFS)
+Permanet
+
+
+Transformations:
+Wide: Tranformations need to work across partitions (shuffle)
+rdd.reduceBYKey(labda x,y:x+y)
+
+Narrow: Tranformstion can work on individual partitions
+rdd.map(lambda (x,1):(x,2))
+rdd.filter(lambda (x,1): x="fury")
+
+Shuffle: data distribution acorss paritions
+******Shuffles are very costly******
+
+P1
+(fury, 1)
+(fury, 1)
+(puri, 1)
+
+P2
+(fury, 1)
+(puri, 1)
+(puri, 1)
+(tej, 1)
+
+P3
+(tej, 1)
+
+
+
+rdd.getNumPartitions()
+8, 10, 20
+
+to change no of paritions 
+repartition: up and down
+1. rdd.repartitions(10)  - shuffles 
+coealsce: down 
+2. rdd.coealsce(4) - no shuffles 
+
+---------------
+rdd.reduceByKey(labda x,y:x+y)    -> less shuffles(local aggregation)
+
+rdd.groupByKey(labda x,y:x+y)    -> shuffles
+
+----------------------------------------------------------------------------------------------
+DataFrames:
+----------
+
+1. SparkSQL Module
+
+import pyspark 
+from pyspark import sparkContext
+
+import pyspark 
+from pyspark.sql import sparkSession
+
+
+2. Definition: Tabular in nature (schema)
+Distrbiuted data/rows organised in named columns
+Immutable
+
+3. spark = SparkSession.builder().master("yarn").appName("fury").getOrCreate()
+
+
+rdd -> SparkCore -> sc -> collection -> No schema -> no optimization 
+df -> SpakrkSQL -> ss -> Tabular -> schema -> Optimization
+
+
+Creation of dataframe:
+1. Existing data 
+***collection of rows***
+
+data=[(1, "puri", 22), (2, "fury", 25)]
+schema=["id", "name", "age"]
+
+df = spark.createDataFrame(data, schema)
+
+df.show()
+
+id, name, age 
+1, puri, 22
+2, fury, 25
+
+
+2. Exeternal data 
+HDFS Files(csv, json, parquet)
+
+Generic: df=spark.read.load("filename")
+
+df=spark.read.csv("filename.csv", header=True, delimiter=|)
+(or)
+df=spark.read.format("csv").option("header", "True").option("sep", "|").load("filename")
+
+df=spark.read.json("filename.json")
+(or)
+df=spark.read.format("json").load("filename.json")
+
+df=spark.read.parquet("filename.parquet")
+
+
+3. Df - Transformation - New_df
+
+
+4. RDBMS
+
+df=spark.read.format("jdbc").option("username", ..).option("pwd", ...).option("tablename", ..).load()
+
+
+
+DSL:
+---
+T / A
+Transofmrations: Lazy   
+Action: actual trg the process
+
+Trasnformation: Joins, groupBy, orderBy, select, Window
+Actions: df.show(), df.count()
+
+
+*** Cols ela access : "id" or  df["id"]  or col("id")
+
+*** df1=df.select("id", "name", "age")
+df1.show()
+
+df1=df.groupBy("loc").sum("sal")
+df1.show()
+
+df.orderBy(df["loc"].desc)
+
+df.printSchema()
+
+df.describe().show() -- table stats 
+
+
+
+*** WithColumn: new_col create, existing col (data, datatype)
+
+id, name, age, sal, loc  
+1, puri, 22, 100, ap 
+2, fury, 25, 200, ap 
+
+
+df1=df.withColumn("loc", lit("ap"))
+df2=df1.withColumn("sal", df["sal"].cast("Int"))
+df3=df2.withColumn("sal", col("sal")*2)
+
+
+----------------------------------------------------------------
+
+"15-10-2025"
+
+DataFrame: distributed collection of data organized into named columns -- like a table in rdbms
+
+rdbms - table - data single node
+spark - darafrme - distributed across the cluster(many nodes)
+Features: Immutable, distributed
+
+
+1. SparkSQL Module import (dataframe functionality)
+2. SparkSession (high level entry point)(unified entry point)
+3. Schema - Optimization
+4. SQL
+
+
+
+RDD: distributed collection of objects -- like collection in python
+
+Features: Immutable, distributed
+
+1. SparkCore 
+2. SparkContext (low level entry point)   (Explicit connection sqlContext, HiveContext, StreamingContext)
+3. No Schema - No Optimization
+4. Funational Porgramming (more control over data)
+
+
+------------------------
+
+rdd Programming:
+
+import pyspark
+from pyspark import SParkContext 
+
+sc=sparkCOntext("fury").getOrCreate()
+
+data=[1,2,3,4]
+rdd= sc.parallelize(data)
+rdd = sc.textFile("file.csv")   # [l1, l2, l3..]
+
+
+Transformation: map, flatMap, filter, union, join, sortByKey, reduceByKey, groupBykey, repartition, coealsce, cache, persist
+(Lazy)
+(Lineage Graph) - Logical plan
+
+
+Action: saveAsTextFile, reduce, count, collect, take, top, first, fold, counByKey, contByValue, aggregate
+(Trg the code)
+(DAG) - Execution plan, physical plan
+
+
+df Programming:
+
+import pyspark 
+from pyspark.sql import SparkSesion 
+from pyspark.sql.types import *
+
+spark=SparkSession.builder.appName("fury").getOrCreate()
+
+data=[(1, "puri", 25), (2, "fury", 26)]
+schema=["id", "name", "age"]
+df = spark.createDataFrame(data, schema)
+
+Own schema: strcutType, ArrayType, MapType
+
+data=[(1, "puri", 25), (2, "fury", 26)]
+schema=StrcutType([strctField("id", InterType()), strctField("name", StringType()), strctField("age", InteregetType())]) 
+df = spark.createDataFrame(data, schema)
+
+
+data=[("puri", [24, 23, 15]), ("fury", [21, 12, 18])]
+schema=["name", "marks"]
+df=spark.createDataFrame(data, schema)
+
+data=[("puri", [24, 23, 15]), ("fury", [21, 12, 18])]
+schema=strcutType([strctField("name", StringType()), strctField("marks", ArrayType(IntergerType))])
+df=spark.createDataFrame(data, schema)
+
+
+MapType :
+data =[(1,"gani", {'eye':'black', 'face':'white'}), (2, "Puri", {'eye':'brown', 'face':'black'})]
+schema=StructType([StructField("id", IntegerType()), Structfield("name", StrngType()), StructField("features", MapType(StringType(), StringType())])
+val df = spark.createDataFrame(data, schema)
+df.show()
+
+
+df=spark.read.csv("....")    #See all ways and options
+
+
+Tranformations: select, filter, withColumn, withColumnRenamed, drop, distinct, dropDuplicates, join, groupBy, union, orderBy, Window 
+(Lazy)
+(Lineage Graph)
+
+Actions: show, collect, count, first, take, write 
+
+
+--------------------------------------------------------------
+Tranformations:
+cols accessing: "id", col("id")(Universal), df.id, df["id"] (Reference)
+select:
+df1=df.select("id", name")
+withColumn: (new col, existing data , datatype change)
+df1=df.withColumn("country", lit("india")).withColumn("sal", col("sal").cast("int")).withColumn("sal", col("sal")+5000)
+filter:
+df1=df.filter(df["loc"]=="hyd" and df["age"]>18)
+
+join:
+df3=df1.join(df2, df1["id"]==df2["id"], "leftOuter"/"inner")
+union:(same schema, same cols, same order)
+df3=df1.union(df2)
+unionByName: (schema mismatch)
+df3=df1.unionByName(df2, allowMissingCOlumns=True)
+drop:
+df.drop("id")
+distinct:
+df.distinct() -- all columns 
+dropDuplicates:
+df.dropDuplicates("id", "name")  -- we can give choice of columns 
+withColumnRenamed: (change column name)
+df2=df1.withColumnRenamed("sal", "salary")
+groupBy:
+df1=df.groupBy("id").agg(sum("sal"), avg("age"))
+alias:
+df1=df.groupBy("id").agg(sum("sal").alias("sum_sal"), avg("age").alias("avg_age"))
+orderBy/sort:
+df1=df.sort(col("id").desc)
+df1=df.orderBy(col("id").desc)
+Window:
+Check Posts
+
+
+Actions:
+df.show()
+df.collect()  -- rows anni array 
+df.count()
+df.first()
+df.take(3)
+
+df.wite.csv/json/parquet(..)
+df.write.save(..)
+
+
+Extra:
+df.printSchema()
+df.describe(cols).show()
+
+
+-------------------------------------------------------------------------------------------------
+
+Spark SQL - Code 
+Hands-on
+Jobs, Stages, Tasks
+Executor memory - Resources
+Data Sets
+
+
+import pyspark 
+from pyspark.sql import SparkSession 
+from pyspark.sql.types import *
+from pysark.sql.expression import Window
+from pyspark.sql.functions import col, lit 
+
+
+Spark SQL:
+puri_schema=StructType([StructField("id", IntegerType), ...., ....])
+df=spark.read.csv("file.csv", header=True, sep=",", schema=puri_schema)
+
+df.filter(df["age"]>25).show()
+
+w_s = Window.PartitionBy("loc").orderBy(col("age").desc, col("id").desc)
+
+df1=df.withColumn("dr", dense_rank().over(w_s))
+df1.filter(col("dr")==1).show()
+
+df1=df.select("*", dense_rank().over(w_s).alias("dr"))
+df1.filter(col("dr")==1).show()
+
+
+Df ni hive lo temporary table 
+df.createOrReplaceGlobalTempView("emp")
+
+df1=spark.sql("select *, dense_rank() over(partition by loc order by age desc) as dr from emp where dr=1")
+df1.show()
+
+
+df.withColumn("sal", when(col("loc")=="ap", 100).otherwise(50)).show()
+df.select("*", when(col("loc")=="ap", 100).otherwise(50).alias("sal")).show()
+
+df.registerTempTable("emp")  -- only 1 session
+df.createOrReplaceGlobalTempView("emp")  -- globally visible across sessions 
+
+df1=spark.sql("select *, case when loc="ap" then 100 else 50 as sal 
+from emp")
+df1.show()
+
+Table Write:
+df.write.mode("append/overwrite/ignore/error").csv/json/parquet("file")
+df.write.mode("append/overwrite/ignore/error").format("csv/json/parquet").load("file")
+
+df.write.mode("append/overwrite/ignore/error").format("parquet").InsertInto("table")  -- Table should exists already 
+df.write.mode("append/overwrite/ignore/error").format("parquet").saveAsTable("tale") -- Table lekapothe create cheskuntadhi
+
+Table Read:
+
+External databases:
+df=spark.read.format("jdbc").option("driver", ..).option("usrname", ..).option("pwd", ..).option("table", emp).load()
+Hive:
+df=spark.read.table("hive_table")
+
+
+Spark Memory architecture :-
+(Unified memory = Storage + Execution Memory)(60% of total memory)
+1. Storage memory (50%) ( storage, caching ) 
+2. Execution memory (50%) ( used while executing shuffles, joins, agg )
+3. User memory ( user defined structures, udf, object )
+4. Reserved memory(10%)(300 MB) ( Spark internal objects )(yarn memory overhead)
+
+spark.executor.memory=8GB
+spark.memory.fraction=0.6
+Execution Memory = spark.memory.fraction*spark.executor.memory = 8*0.6 = 4GB
+Storage Memory = (1-spark.memory.fraction)*spark.executor.memroy = 8*0.4 = 3.2GB
+
+Imagine Below cases doesn't have user memory :
+-------------------------------------------
+1000 MB Executor memory
+300 reserved mmeory
+700 MB (handle cheyalsindhi 600 MB)
+350 MB(storage)
+350 MB (execution)
+So error
+
+2000 MB Executor Memory
+300 reserved memory 
+1700 MB 
+850 MB(stoarge) (handle cheyalsindhi 600 MB)
+850 MB(execution)
+So executes perfectly
+
+If user defines huges structures and udf of 1GB :
+----------------------------------------------
+2000 MB
+300 reserved memory 
+1700 MB left
+1000 MB ( user memory )
+700 MB 
+350 MB (storage)
+350 MB (execution)
+
+So, error
+
+
+Data sets:
+rdd - no schema - no optimization - more control over data  
+df - schema - optimization - no type safety
+
+df.select("loc").show() -- run time error
+
+ds - it came to overcome both limitaions 
+   - it takes best things in both 
+
+ds - schema/optimzation + control(map/flatMap) + type safety (compile time errors)
+1. oject oriented
+2. Mostly Java/Scala 
+3. case classes, special Encoders
+
+rdd = [(1, "puri), (2, "fury")]
+
+
+data = [(1, "puri), (2, "fury")]
+scahe,=["id", "name"]
+df=spark.createDataFrame(data, schema)
+df
+id, name 
+1, puri 
+2, fury 
+
+ds 
+
+(Tungsten, case classes, Encoders)
+
+case class Emp(id:Int, name:String)
+
+ds = [Emp(1, "puri"), Emp(2, "fury")]
+External Rdd 
+Internal Df 
+
+Externall objects, internall table rows 
+
+
+
+Jobs, Stages and Tasks 
+No of Task = No of partitions
+Each partition will run on single core (Task)
+
+No of Jobs = No of Actions 
+
+No fo stages = No of wide Transformations + 1
+
+Shuffles iethe kotha stage vastadhi
+
+-------------------------------------------------------------------------------------------------
+"18-10-2025"
+
+1. catalyst optimizer: (only for df/ds)
+(Internally it will take care)
+(Optimization: perfomance imporvement manam use chese techniques)
+Exists in Spark SQL (DataFrames/DataSets)
+a. Predicate push down :
+  df = spark.read.csv("file.csv")
+  df1=df.filter(col("loc"=="hyd")
+  Early filtering while loading data, so that we can apply operations on less records
+  
+b. column pruning :
+  df.select("*").filter(....).withColumn(.....).groupBy(...).show()
+  df.select("id", "name").filter(....).withColumn(.....).groupBy(...).show()
+  
+c. partition pruning :
+
+Partitioning: Logically dividing the table so that we can avoid full table or full folder scan
+
+table (emp)
+1 Lakh  (1M)
+/hdfs/..../emp/(many files) , In emp folder we have 1M records 
+
+select * from emp where loc="hyd"
+Whole table/folder scan/read 
+
+table (emp)
+partition by loc 
+
+We have seperate folder, so when we query on that loc column, it will search only in that particular folder
+/hdfs/..../emp/loc=hyd/data.orc   (25k)
+/hdfs/..../emp/loc=bng/data.orc   (25k)
+/hdfs/..../emp/loc=chn/data.orc   (50k)
+
+select * from emp where loc="hyd"
+
+***If we do patitioing, we will get seperate folder, and queries will look only in that folders***
+
+
+d. filter re-ordering :
+   df.filter1(..).filter2(....)
+   df.filter2(..).filter1(....)
+
+e. Join re-ordering
+
+join1 
+join2 
+
+join2
+join1
+
+
+2. On heap vs Off heap:
+Executor memory (4 Layers):
+Storage memory (df, cache)
+Execution memory (intermediate)
+User memory (udf strutures, objects, functions)
+Resevered memory (Spark internal Objects)(300MB)
+
+On Heap: JVM/SPark Managed, GC Overhead , slow
+Off Heap: OS Managed, No GC Overhead, fast
+
+Garbage collection: un used, old data (expired) clean  , memory management
+ 
+3. Spark web UI and Yarn Logs:
+Tabs 
+Jobs 
+Stages - Tasks 
+Stoarge 
+Environment
+Executors - logs
+Spark SQL 
+
+Application 
+ni spark program sc start stop ( 1 program, application )
+each application ki unique id  ( application id )
+
+Yarn Logs: inifnite LOGS 
+yarn logs --application "applicationID"
+or 
+yarn ui (search with your application_id)
+
+
+4. shuffles (evi shuffles):
+across partitions data re-distribute
+
+when: groupBy, Join, sort, distinct 
+repartition(up)(shuffles) vs coealsce(down)(no shuffles)
+reducebyKey(less shuffles) vs groupByKey(more shuffles)
+
+5. conversions
+rdd - no schema - collection of objects 
+df - table 
+ds - table (type safety)
+
+rdd to DF:
+rdd.toDF(schema)
+
+[(1, fury, 25),(2, puri, 22)]
+schema=["id", "name", "age"]
+
+id, name, age 
+1, fury, 25
+2, puri, 22
+
+DF to rdd:
+df.rdd 
+
+id, name, age 
+1, fury, 25
+2, puri, 22
+
+[(1, fury, 25),(2, puri, 22)]
+
+
+Ds to rdd:
+DS.rdd 
+
+Ds to DF:
+DS.toDF()
+
+rdd to DS:
+rdd.toDS()
+
+df to DS:
+df.as[Employee]
+
+
+6. spark submit:
+puri.sh 
+sh purish 
+
+puri.py
+python puri.py 
+
+puri.py (spark)
+sark-submit --master url \
+            --deploy-mode cluster \
+			--num-executor 10 \
+			--executor-memory 10GB \
+			--executor-cores 5 \
+			--driver-memory 20GB \
+			--driver-cores 2 \
+			--conf spark.parameter...... \
+			--queue yarnqueue \
+			code.py arg1 arg2 arg3
+
+7. deploy modes:
+Driver ekkada laucnh avtadhi
+client (4M) (4 Nodes(Executors))(driver ni local/edgenode)
+cluster (4M) (1 driver)(3 Nodes(Executors))
+
+-------------------------------------------------------------------------------------------------
+
+Advance topics:
+Join statergies (sort-merge, shuffle-hash, broadcast)
+Agg statergies (sort agg, hash agg)
+Shared Variables (Acuumulators, Braodcast variables)
+******Optimization statergies******(25)
+
+
+
+

@@ -1,0 +1,346 @@
+
+If:
+New col
+Checks condition
+Syntax: If(cond, value1, value2)
+
+Emp
+id, name, sal, cat
+1, fury, 100, Lower
+2, tej, 200, Lower
+3, stk, 300, Higher
+4, mnk, 500, Higher
+
+select *, If(sal>250, Higher, Lower) as cat
+from Emp;
+
+Case:
+New col 
+Multiple Conditions ??
+Syntax: 
+case 
+     when cond1 then value1 
+     when cond2 then value2 
+	 when cond3 then value3
+	 else valuex 
+end
+
+
+name, age, cat 
+fury,25, adult
+tej, 60, old 
+mnk, 16, kid
+stk, 95, old 
+pur, 50, adult
+
+select *, case when age<18 then "kid"
+               when age>18 and age<=50 then "adult"
+               else "old" end 
+from emp;
+
+---------------------------------------------------------
+
+Index:
+What: Book indexes
+Why: if no index searches whole table, if indexes scanning time reduces (finding/searching easy)
+Fast and quick retrival of data
+How:
+create index i on Emp(name);
+select * from emp where name="fury";
+On:
+Where, Joins, order by - Fast 
+
+Slow: DDL operations (index should be updated)
+occupies some storage
+
+
+Clustered: 1 clustered index, Data is stored based on this index, Primary key default
+ex: page numbers
+
+Non-Clustered: no exists with data, many non-clustered indexes, pointers
+ex: back side, pointer 
+concept -> page 312
+
+-------------------------------------------------------------
+
+Views: Virtual table
+- Doesn't store data 
+- It stores query
+(reusability, security(hide))
+
+create view vw as 
+select id, name from bank b 
+join emp x 
+on ..
+where 
+group;
+
+select * from vw;
+
+DDL chesthe, base tbale maridhia ??
+Yes
+
+Max views midha update work avvadhu
+
+
+Materialized Views: 
+- Stores data 
+- doesn't stores query 
+- occupies space
+(fast retrival, security, resubality)
+
+create materialized views vw as 
+select * from bank where name like "s%";
+
+select * from vw;
+
+Issue: refresh to update the latest data 
+
+refresh materialized view vw;
+
+--------------------------------------------------------------------------------------------
+TCL:(Transaction control language)
+Commit, rollback, savepoint
+
+
+CRUD: Insert, Select, Update, Delete
+Transaction: Set of queires/operation treated as a single unit
+ACID: Atomaticity, COnsistency, Isolation, Durability
+
+puri->fury
+Transaction (ACID)
+
+begin transaction
+delete
+insert
+update
+end;
+
+Atomatcity: DO all or nothing
+Consistency: Rules
+Isolation: Independent
+Durability: Changes save
+
+-------------------------------------------------------------------------------------------
+
+
+from -- on/join -- where -- group by -- having -- select cols -- distinct -- order by -- limit
+
+
+select *, desne_rank() over(partition by dep order by age desc) as dr 
+from tb
+where dr=1;
+
+
+select * 
+from 
+(select *, desne_rank() over(partition by dep order by age desc) as dr 
+from tb) T
+where T.dr=1;
+
+
+result==another table(other schema may be)
+
+
+SubQuery: 
+What: Query within a query
+Why : Somtimes we need result ( Outer query requires result of inner query )
+How : First inner query executes and places it result, which output query uses it
+Can give: Table result (From, CTE),    values (where),      cols
+
+
+students
+id, name
+1, fury
+2, tej 
+3, purvaja
+4, stk
+5, mnk
+
+marks 
+id, score 
+1, 90
+2, 30
+3, 85
+4, 93
+6, 30
+
+names, score
+fury, 90
+pruvaja, 85
+stk, 93
+
+Q: names of students whoe scored more than 80
+
+select name from students where id in (select id from marks where score>80);
+
+select name from students where id in (1,3,4);
+
+
+select s.names
+from student s 
+join marks m 
+on s.id=m.id
+where m.marks>80;
+
+
+id, name, marks 
+1, fury , 90
+2, tej , 30
+3, purvaja, 85
+4, stk, 93
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+Types:
+Scalar
+Single row
+Multi row 
+correlated
+
+A) Scalar : Inner Query returns single value ( it might be single cell or result ) -  ( agg func )
+Operators: =, <>, !=, >, <, >=, <=
+
+ename	dept	salary
+fury	dev	    52000
+tej	    dev	    50000
+stk	    dev	    49000		
+rani	sales	40000
+mnk	    sales	30000	
+sravya	hr	    42000
+jyo	    hr	    33000
+ramu	hr	    30000
+rani    hr      40000
+
+
+select ename from emp where salary > ( select avg(salary) from emp where dep="sales" );
+
+select ename from emp where salary > ( 35000 );
+
+
+B) Single row : Inner Query return single row ( it can have any number of columns, but rarely used )
+Operators: =, <>, !=, >, <, >=, <=
+
+If Single row, if we use 1 col then it is scalar only
+
+select ename from emp where (name, salary) = ( select name, max(salary) from emp where dep="sales" );
+
+select ename from emp where (name, salary) = ( rani, 40000 );
+
+
+C) Multi row : Inner Query returns multiple rows/List ( it can have any number of columns )
+Operators: in, not in, Any, All
+
+Q: names of students whoe scored more than 80
+
+select name from students where id in (select id from marks where score>80);
+
+select name from students where id in (1, 3, 4);
+
+D) Corelated : (Time consuming)
+Inner query will not execute first
+- Inner query uses the values of outer value (dependenat on outer query)
+- For each row of outer query inner query compares/filter with all it's rows 
+o
+ename	dept	salary
+fury	dev	    52000
+tej	    dev	    50000
+stk	    dev	    50000		
+rani	sales	40000
+mnk	    sales	30000	
+sravya	hr	    42000
+jyo	    hr	    33000
+ramu	hr	    30000
+rani    hr      40000
+
+
+Q. Emp having salary greater than avg sal of thier department
+
+select name from Emp o
+      where o.sal > (select avg(sal) from Emp i where i.dept=o.dept );
+	  
+op:
+fury
+
+i
+ename	dept	salary
+fury	dev	    52000
+tej	    dev	    50000
+stk	    dev	    50000		
+rani	sales	40000
+mnk	    sales	30000	
+sravya	hr	    42000
+jyo	    hr	    33000
+ramu	hr	    30000
+rani    hr      40000
+
+
+//////////////////////////////////////////////////////////////////////////
+CTE: Common table expression
+CTE can be used as a replacement for sub quiries which are returning table result
+
+"Temporary result set" which can be referenced within a select query
+More easy, readable, performance
+
+
+
+////////////////////////////////////////////////////////////////////////////////////
+
+Functions:
+
+
+Agg:
+
+Aggregate (sum, min, max, cnt, avg)
+Bunch fo rows -> agg -> single result
+
+
+Window : (it operates on sepcfific window )
+*****New column*****
+functions: (rownumber, rank, denserank, lead, lag, sum, count, avg, fv, lv, min, max)
+
+rownumber, rank, denserank
+
+syntax : 
+select * from Emp;
+select id, name from Emp;
+select sum(sal) as total_sal from emp;
+
+
+
+select *, window_function() over(partition by cols order by col) as rn 
+from table;
+
+
+lead(col) over(partition by col order by col) as lf
+lag(col) over(partition by col order by col) as lf
+
+
+
+
+
+select *, lag(temp) over(partition by city order by tdate) as prev_temp
+from Weather
+where t>pt;
+
+
+select *, first_value(amount) over(partition by city order by sdate) as mx 
+from Sales;
+
+
+
+
+
+
+
+Group by + Having
+
+Joins 
+Subqueires
+cte
+window functions 
+
+Functions
+
+
+Practice, Practice, Practice

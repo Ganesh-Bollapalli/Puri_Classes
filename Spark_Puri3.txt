@@ -1,0 +1,541 @@
+"20-10-2025"
+
+Adv Topics
+Profiles
+Resumes
+
+1. UDF
+(User defined functions)
+
+Spark In-Built functions:
+String: Substr, Instr, length, concat, upper/lower, trim, pad
+Date: date_format, to_date, year/month/day(date), hour/minute/second(date), date_add, add_months, months_between
+null: coealsce, nvl, if
+
+
+def total_pay(s,b):
+    return s+b
+	
+Total_payment=udf(lambda s, b : total_pay(s,b), IntegerType())
+
+df1=df.withColumn(total_sal, Total_payment(sal, bonus))
+
+name, sal, bonus, total_sal
+fury, 100, 20, 120
+puri, 150, 50, 200
+
+Disadvantes:
+- Slow
+- Pyspark, Extra conversion
+- Catalyst optimizer work avvadhu 
+
+
+2. Join Stratergies
+Join Types: Inner, left, right, full, left anti, left semi, self, cross
+
+Wide Transformation: shuffles, Same keys unnavani same partition lo radaniki try chesthai, next join 
+
+out_df = df1.join(df2, on="id", how="left")
+
+How joining will happen at the backend
+1. sort-merge(default): Shuffle + Sort among parition, Merge  (output or input sorted data kavali anna, unna)
+2. shuffle hash: Shuffle among partition, Hash table lo join  (data sekewness, uneven data)
+3. broadcast join: One of the joining df is small, we can avoid shuffles 
+                   We ship the entire df2 to each executor
+				   COndition: one of the joining df is very small
+***Mandatory Interview question***
+
+
+3. Aggregation Stratergies:
+
+df.groupBy("dep").agg(max(sal), sum(sal), avg(sal)).show()
+
+1) Sort Agg :
+
+Each partition data gets sorted
+Them in does agregate function
+
+More Time
+If we want sorted output
+
+df.sort("dep").groupBy("dep").agg(max(sal), sum(sal), avg(sal)).show()
+
+
+2) Hash Agg :
+
+It shuffles ( to get same keys(groupby key col) in same partition )
+It creates hash tables 
+Then in hash table it does aggretion function 
+
+Less Time 
+Mostly used for uneven data
+More Table
+
+df.groupBy("dep").agg(max(sal), sum(sal), avg(sal)).show()
+
+----------------------------------------------------------------------
+"22-10-2025"
+
+Shared Variables :
+-----------------
+(Central shared variables)
+All tasks should share some common variables, instead of reaching out to driver each and everytime
+
+1) Accumulators :
+
+Which are used for cummutiative operations.
+Instead of sending each task result to driver, we use shared varibale called accumulator
+It is mostly used for counters and summers.
+Mostly used for integers.
+We need to place accumulator in action.
+Executors only write to accumulators.
+Driver reads the accumilator.
+
+acc = sc.Accumulator(0, "FuryGani")
+rdd=sc.paralleize([1,2,3,4,5,6,7,8,9,10])
+rdd.foreach(lambda x : acc=+x)
+acc.value
+
+
+2) BroadcastVariables :
+Read-only variables
+If we copy ship our dataframe to all worker nodes.
+We no need to send our dataframe to each tasks indiviually.
+Reduces shuffles, nw traffic.
+
+Mostly used for lookup tables.
+
+broadcastVar = sc.broadcast(df)
+broadcastVar.value
+
+
+Partitoning vs bucketing :
+---------------------------
+create table tcs(
+)
+partitioned by loc;
+
+before partitioning:
+TCS
+1L
+
+HDFS 
+Tcs/files
+
+250k T 
+750k F
+
+select * from emp where loc="hyd" and age>50;
+
+Row by Row operation (full table/folder scan)
+
+after partitioning:
+TCS 
+1L
+Partition based on Loc 
+"Logically dividing the table"
+
+"hyd"
+250k
+
+"chn"
+250k
+
+"bng"
+500k
+
+HDFS 
+TCS/hyd/files 
+TCS/chn/files 
+TCS/bng/files 
+
+
+select * from emp where loc="hyd" and age>50;
+
+Row by Row Operation (we avoided full table/folder scan)(only sub table/folder scan)
+
+Partitioning: (folders)
+To avoid full table/folder scan
+To optimize query perfomance
+Logically divides table and creates subfolders for each partitioned column 
+Whenever we are filtering/joining on particular column
+Cardinalty : How unique the values are (Medium)
+
+df.write.partitonBy("loc").save("file...")
+
+we will get different folders for different values of loc column. (Data inside folders will not have this partitioned col data)
+
+Bucketing: (files)
+To efficinetly join queries/df & aggregates
+Physically dividing the table based on hash algorithms
+***we get files here not folders***
+Here similar keys will be in same bucket
+Here we provide the no of buckets
+Cardinality : High
+
+df.write.buckeyBy(4, "Loc").save("file...")
+
+we will get 4 files
+
+
+Speculative Execution :
+----------------------
+
+If one tasks runs very slow and other tasks completed their execution 
+
+we call the slow running task as staggler
+
+
+We lauch backup/equivalent task in other WorkerNode, and we dont kill the staggler
+
+In these which ever finshes first it will take that result, and kills the unfinished task
+
+spark.speculative=true 
+spark.speculative.interval=1ms 
+spark.speculative.quantile=1ms 
+spark.speculative.multipler=1ms
+
+
+
+Data Skewness:
+-------------
+Uneven distribution of data among partition 
+
+ex :
+for suppose u have 8 parttiions
+7 partitions has 2 records in each
+so, these 7 tasks runs in 2 secs 
+
+8th partiton has 1000 records 
+it takes 1hr
+
+Bcz of uneven distribution we have long partitions and those tasks runs longer(called staggler) and perfomance gets down.
+
+Why & When ?
+- while shuffling operations, data re-distrubutes and there arises the problem of skew.
+Join, agg, repartition ( same keys unnavni oka partition lo pettukodaniki try chesthai )
+
+How ?
+
+- Do repartition on correct column
+
+df.repartition(10, "caterogy") - wrong
+df.repartition(10, "loc")
+
+- Salting Technique
+
+- AQE
+
+(Hash Partitioning, Range Partitioning, Custom Partitioning, File Based Partitioning(partitionBy, bucketBy))
+
+
+
+Salting Technique :-
+-----------------
+
+customers :
+id, name
+1, a
+2, b  
+3, c 
+
+
+orders :
+id, odate 
+1,
+1,
+1,
+1,
+1,
+2,
+3,
+
+
+joineddf=customers.join(orders, on=customers.id=orders.id, "inner")
+
+Here we add random salt value to the joining column.
+we do randomization by adding some value and making it as composite key 
+
+
+customers :
+id, name, salt, id_salt 
+1, a, 0, 1_0
+2, b, 1, 2_1
+3, c, 3, 3_3
+
+
+orders :
+id, odate , salt, id_salt 
+1, , 1_0 
+1, , 1_1
+1, , 1_2
+1,
+1,
+2,
+2,
+3,
+
+so now after joining we don't have many unique records.
+so we evenly distributed data 
+
+
+-------------------------------------------------------------------------------
+
+"23-10-2025"
+
+dynamicResourceAllocation
+Serde
+GC
+shuffle partitions
+AQE
+
+
+Serialisation and deserialization:
+---------------------------------
+
+data Object form -- byte form 
+efficient ga store cheskodaniki
+memory management
+(memory and disk)
+
+
+byte form -- data Object form 
+when we want to process that data, we need original form
+(memory) 
+
+Java serializer - slow 
+kyro serializer - fast
+
+
+Garbage Collection:
+------------------
+
+Unused data ni clean or remove
+memory managemet
+
+in each executor GC will happen 
+
+GC work ayyetapudu main job hold 
+
+Gc Pause: GC working appuud ni job hold lo untadhi 
+Gc Overhead: GC running long term
+
+GC algorithms
+
+
+Shuffle Partitions:
+------------------
+Join, agg, repartition
+
+200 partiitons
+
+spark.sql.shuffle.partiiton=200
+
+df=spark.read.csv("file.csv")  #1GB
+-- 8 P
+
+df.groupBy("col").agg(sum("sal"))
+-- 200 P
+
+Edit this parameter according to u r requirement
+spark.sql.shuffle.partiiton=200
+
+
+Dynamic Resource Allocation:
+---------------------------
+
+spark--submit --master yarn
+              -- deploy-mode client/cluster
+			  -- conf spark.executor.isntances=20
+			  -- conf spark.executor.cores=4
+			  -- conf spark.executor.memory=10g
+			  -- conf spark.driver.cores=4
+			  -- conf spark.driver.memory=20g
+			  -- conf spark.sql.shuffle.partitions=10
+			  code.py arg1 arg2 arg3 arg4 
+			  
+			  
+20 Executors
+each 4 cores 
+each 10g
+
+Total cores=80
+Total memory=200g
+
+What if your data is small (1GB)
+
+Resources Waste/insufficent becase static allocate
+
+***dynamic resource allocation***
+Executors scale up/scale down 
+Data Small (executores remove)
+Data Huge (executors add)
+
+spark.dynamicAllocation.enabled=true 
+spark.dynamicAllocation.initialExecutors=5
+spark.dynamicAllocation.minExecutors=2
+spark.dynamicAllocation.maxExecutors=20
+
+
+AQE:
+---
+Adaptive Query Execution
+Spark 3.x verions (ths feature came into existence)
+
+
+1. shuffle partitions 200
+by this it will automatically assigned
+
+2. Join stratergy
+AUtomatically choose best staregy
+
+3. data skewness
+Automatically resolved data skewness
+
+spark.sql.setAQEEnable=True 
+
+----------------------------------------------------------------
+"28-10-2025"
+
+Data Spilling:
+Executor memory 2GB
+4 Layers:
+Storage Memory 700MB  
+Execution Memory 700MB (1GB)   -- 300MB Disk lo spill avtadhi
+User Memory 300MB
+Resevred Memory 300MB
+
+
+Optimization Techniques: 
+(Jobs quick ga better performance tho run avvadam)
+(Low latency/run time, high perfomance)
+
+
+ETL_Processing.py 
+----------------
+import pyspark
+from pyspark.sql import SparkSession
+from pyspark.sql.function import *
+from pyspark.sql.types import *
+
+spark = SParkSession.builder.master(local[*]).apName("fury").enbaleHiveSupport().getOrCreate()
+
+# my_chema=StructTyep([strctFiled(id, InterTye), strctFiled(marks, ArryType(interegrType), .......])
+df0=spark.read.format("csv").option("header, True).option(sep, @).option(schema, my_schema).load("file.csv")
+
+Transformations
+df=df0.filter(col("loc")=="hyd")
+df1=df.withColumn("eligibility", when(age>=18, "eligible").otherwise("not eligible"))
+
+df2=df1.groupBy("eligibility").agg(count(*).alias("cnt"))
+
+df2.cache()
+Action
+
+df2.write.parquet("path")
+df2.count()
+
+-------------------
+spark-submit --master local --deploy-mode cluster 
+             --conf spark.executor.cores=4/8/12/16
+			 --conf spark.executor.instances=10
+			 --conf spark.dynamiRecourceAllocatione.enabled=True 
+			 --conf spark.speculation.enabled=True 
+			 ETL_processing.py
+			 
+			 
+Perofrmance imporve 
+Job time low 
+(Optimize)
+
+2 Types :
+Code level 
+Resource/Properties level 
+
+
+Code level: (***reduce shuffles***)
+Partitioning vs Bucketing
+cache vs persist vs checkpointing
+avoiding inferSchema
+mapPartition vs map  
+reduceByKey over groupByKey
+repartition vs coealsce
+Avoid Wide Tranformations
+Shared variables
+Slating (Avoid dataskewness)
+RDD vs DF vs DS
+File selection (Parquet)
+Catalyst Optimizer (Column pruning, PPD, Partition Pruning, joins ordering, filter ordering)
+
+
+Resource level/Properties level:
+AQE Enable (Automatic best join strategy, data skewness, shuffle partitions)
+dynamicResourceAllocation
+Speculation
+Kyro serializer
+Cluster Sizing
+Executor Thin/Balanced/Fat
+Catatlyst Optimizer 
+Avoid UDF 
+BroadcastJoin
+Garbage Collection
+shuffle partitions 
+
+
+-----------------------------------------------------------------
+OOM
+(Out of memory Issues)
+
+a) Driver OOM :-
+-------------
+1. rdd/df.collect() :-
+if driver memory is not enough large to handle the result
+we get driver OOM 
+
+2. Braodcast join/variables :-
+Driver takes small df/variable and ships in to each WN.
+if driver memory is not enough large to handle it 
+we get driver OOM
+
+b) Executor OOM :-
+---------------
+1. if we have too many cores ( thin/fat )
+So choose balanced 
+
+2. Memory lekapodam/Data Ekkuva unna 
+
+3. Braodcast join/variables :-
+Broadcast df/Variable is shipped to all Executors in WN
+if Executor memory is not enough large to handle it 
+we get Executor OOM
+
+c) Shuffle OOM :-
+--------------
+1. During Large shuffle Read/Write
+Increatse spark.shuffle.partitions 
+
+d) Task OOM :-
+-----------
+1. Data skewness
+
+e) Cache OOM:
+------------
+1. Due to caching large data in memory
+
+d) GC Overhead OOM:
+------------------
+JVM spends too much time on garbage collection
+
+e) Serialization OOM:
+--------------------
+1. Object too large to serialize
+
+f) UDF / JSON Parsing OOM:
+-------------------------
+1. Heavy custom transformations in memory
+
+g) Off-heap OOM:
+--------------- 
+1. MemoryOverhead too low for shuffles or Python workers
+----------------------------------------------------------------
+
